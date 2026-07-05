@@ -1,5 +1,6 @@
 package iuh.fit.todolistbackend.service;
 
+import iuh.fit.todolistbackend.dto.request.ReorderRequest;
 import iuh.fit.todolistbackend.dto.request.ToDoRequest;
 import iuh.fit.todolistbackend.dto.request.ToDoUpdateRequest;
 import iuh.fit.todolistbackend.dto.response.ToDoResponse;
@@ -17,4 +18,6 @@ public interface ToDoService {
     void deleteToDo(String id);
 
     List<ToDoResponse> getAllToDos(String search, ToDoStatus status);
+
+    void reorder(List<ReorderRequest> reorderRequests);
 }

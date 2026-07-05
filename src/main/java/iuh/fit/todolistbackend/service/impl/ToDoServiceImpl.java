@@ -1,5 +1,6 @@
 package iuh.fit.todolistbackend.service.impl;
 
+import iuh.fit.todolistbackend.dto.request.ReorderRequest;
 import iuh.fit.todolistbackend.dto.request.ToDoRequest;
 import iuh.fit.todolistbackend.dto.request.ToDoUpdateRequest;
 import iuh.fit.todolistbackend.dto.response.ToDoResponse;
@@ -45,7 +46,8 @@ public class ToDoServiceImpl implements ToDoService {
                 .orElseThrow(() -> new ResourceNotFoundException("ToDo not found with id: " + id));
 
         toDoMapper.updateToDoFromRequest(toDo, toDoUpdateRequest);
-
+        Integer maxPosition = toDoRepository.findMaxPositionByStatus(toDoUpdateRequest.status());
+        toDo.setPosition(maxPosition + 1);
         return toDoMapper.toToDoResponse(toDoRepository.save(toDo));
     }
 
@@ -63,5 +65,15 @@ public class ToDoServiceImpl implements ToDoService {
         List<ToDo> todos = toDoRepository.search(search, status);
         System.out.println("todos: " + todos);
         return todos.stream().map(toDoMapper::toToDoResponse).toList();
+    }
+
+    @Transactional
+    public void reorder(List<ReorderRequest> requests) {
+        for (ReorderRequest request : requests) {
+            ToDo todo = toDoRepository.findById(request.id())
+                    .orElseThrow(() -> new ResourceNotFoundException("ToDo not found with id: " + request.id()));
+
+            todo.setPosition(request.position());
+        }
     }
 }
