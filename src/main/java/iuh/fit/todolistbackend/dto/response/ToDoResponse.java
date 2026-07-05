@@ -13,6 +13,7 @@ public record ToDoResponse (
     PriorityEnum priority,
     Date dueDate,
     Integer position,
-    Boolean overdue
+    Boolean overdue,
+    Date createdAt
 ){
 }

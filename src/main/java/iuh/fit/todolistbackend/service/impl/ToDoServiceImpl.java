@@ -47,7 +47,10 @@ public class ToDoServiceImpl implements ToDoService {
 
         toDoMapper.updateToDoFromRequest(toDo, toDoUpdateRequest);
         Integer maxPosition = toDoRepository.findMaxPositionByStatus(toDoUpdateRequest.status());
-        toDo.setPosition(maxPosition + 1);
+        if(toDo.getStatus() != toDoUpdateRequest.status()) {
+            toDo.setPosition(maxPosition + 1);
+        }
+        System.out.println(toDo.getPriority());
         return toDoMapper.toToDoResponse(toDoRepository.save(toDo));
     }
 

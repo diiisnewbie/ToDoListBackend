@@ -24,5 +24,9 @@ public interface ToDoMapper {
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "status", source = "toDoUpdateRequest.status")
+    @Mapping(target = "priority", source = "toDoUpdateRequest.priority")
+    @Mapping(target = "title", source = "toDoUpdateRequest.title")
+    @Mapping(target = "description", source = "toDoUpdateRequest.description")
+    @Mapping(target = "dueDate", source = "toDoUpdateRequest.dueDate")
     void updateToDoFromRequest(@MappingTarget ToDo toDo, ToDoUpdateRequest toDoUpdateRequest);
 }
