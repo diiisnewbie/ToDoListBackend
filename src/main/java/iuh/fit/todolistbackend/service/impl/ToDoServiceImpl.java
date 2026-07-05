@@ -1,0 +1,65 @@
+package iuh.fit.todolistbackend.service.impl;
+
+import iuh.fit.todolistbackend.dto.request.ToDoRequest;
+import iuh.fit.todolistbackend.dto.request.ToDoUpdateRequest;
+import iuh.fit.todolistbackend.dto.response.ToDoResponse;
+import iuh.fit.todolistbackend.entity.ToDo;
+import iuh.fit.todolistbackend.entity.enums.ToDoStatus;
+import iuh.fit.todolistbackend.exception.BadRequestException;
+import iuh.fit.todolistbackend.exception.ResourceNotFoundException;
+import iuh.fit.todolistbackend.mapper.ToDoMapper;
+import iuh.fit.todolistbackend.repository.ToDoRepository;
+import iuh.fit.todolistbackend.service.ToDoService;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
+public class ToDoServiceImpl implements ToDoService {
+    final ToDoRepository toDoRepository;
+    ToDoMapper toDoMapper;
+
+    @Override
+    @Transactional
+    public ToDoResponse createToDo(ToDoRequest toDoRequest) {
+        ToDo toDo = toDoMapper.toToDo(toDoRequest);
+        return toDoMapper.toToDoResponse(toDoRepository.save(toDo));
+    }
+
+    @Override
+    @Transactional
+    public ToDoResponse updateToDo(String id, ToDoUpdateRequest toDoUpdateRequest) {
+        ToDo toDo = toDoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("ToDo not found with id: " + id));
+
+        toDoMapper.updateToDoFromRequest(toDo, toDoUpdateRequest);
+
+        return toDoMapper.toToDoResponse(toDoRepository.save(toDo));
+    }
+
+    @Override
+    @Transactional
+    public void deleteToDo(String id) {
+        ToDo toDo = toDoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("ToDo not found with id: " + id));
+
+        toDoRepository.delete(toDo);
+    }
+
+    @Override
+    public List<ToDoResponse> getAllToDos(String search, ToDoStatus status) {
+        List<ToDo> todos = toDoRepository.search(search, status);
+        System.out.println("todos: " + todos);
+        return todos.stream().map(toDoMapper::toToDoResponse).toList();
+    }
+}

@@ -1,0 +1,20 @@
+package iuh.fit.todolistbackend.service;
+
+import iuh.fit.todolistbackend.dto.request.ToDoRequest;
+import iuh.fit.todolistbackend.dto.request.ToDoUpdateRequest;
+import iuh.fit.todolistbackend.dto.response.ToDoResponse;
+import iuh.fit.todolistbackend.entity.enums.ToDoStatus;
+
+import java.util.List;
+import java.util.Set;
+
+public interface ToDoService {
+
+    ToDoResponse createToDo(ToDoRequest toDoRequest);
+
+    ToDoResponse updateToDo(String id, ToDoUpdateRequest toDoUpdateRequest);
+
+    void deleteToDo(String id);
+
+    List<ToDoResponse> getAllToDos(String search, ToDoStatus status);
+}

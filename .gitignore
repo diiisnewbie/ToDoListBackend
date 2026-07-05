@@ -1,0 +1,52 @@
+```gitignore
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Gradle
+.gradle/
+build/
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Spring Boot
+spring.log
+
+# Generated files
+*.class
+
+# Maven Wrapper
+.mvn/timing.properties
+
+# Eclipse
+bin/
+
+# IntelliJ
+out/
+
+# VS Code
+.history/
+
+# Temporary files
+*.tmp
+*.swp
+```
