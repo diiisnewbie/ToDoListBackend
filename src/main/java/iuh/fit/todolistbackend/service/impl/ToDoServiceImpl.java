@@ -32,7 +32,9 @@ public class ToDoServiceImpl implements ToDoService {
     @Override
     @Transactional
     public ToDoResponse createToDo(ToDoRequest toDoRequest) {
+        Integer maxPosition = toDoRepository.findMaxPositionByStatus(ToDoStatus.TODO);
         ToDo toDo = toDoMapper.toToDo(toDoRequest);
+        toDo.setPosition(maxPosition + 1);
         return toDoMapper.toToDoResponse(toDoRepository.save(toDo));
     }
 

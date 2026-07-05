@@ -14,6 +14,12 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 public interface ToDoMapper {
     ToDo toToDo(ToDoRequest toDoRequest);
 
+    @Mapping(
+            target = "overdue",
+            expression = "java(toDo.getStatus() != ToDoStatus.DONE "
+                    + "&& toDo.getDueDate() != null "
+                    + "&& toDo.getDueDate().before(new java.util.Date()))"
+    )
     ToDoResponse toToDoResponse(ToDo toDo);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

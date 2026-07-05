@@ -16,7 +16,14 @@ public interface ToDoRepository extends JpaRepository<ToDo, String> {
         SELECT t FROM ToDo t
         WHERE (:search IS NULL OR LOWER(t.title) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
         AND (:status IS NULL OR t.status = :status)
-        ORDER BY t.createdAt DESC
+        ORDER BY t.createdAt ASC
         """)
     List<ToDo> search(@Param("search") String search, @Param("status") ToDoStatus status);
+
+    @Query("""
+        SELECT COALESCE(MAX(t.position), 0)
+        FROM ToDo t
+        WHERE t.status = :status
+    """)
+    Integer findMaxPositionByStatus(ToDoStatus status);
 }
