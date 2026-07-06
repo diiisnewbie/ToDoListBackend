@@ -6,7 +6,10 @@ import iuh.fit.todolistbackend.dto.request.ToDoRequest;
 import iuh.fit.todolistbackend.dto.request.ToDoUpdateRequest;
 import iuh.fit.todolistbackend.dto.response.ToDoResponse;
 import iuh.fit.todolistbackend.entity.ToDo;
+import iuh.fit.todolistbackend.entity.enums.SortBy;
+import iuh.fit.todolistbackend.entity.enums.SortDirection;
 import iuh.fit.todolistbackend.entity.enums.ToDoStatus;
+import iuh.fit.todolistbackend.entity.specification.ToDoSpecification;
 import iuh.fit.todolistbackend.exception.BadRequestException;
 import iuh.fit.todolistbackend.exception.ResourceNotFoundException;
 import iuh.fit.todolistbackend.mapper.ToDoMapper;
@@ -16,9 +19,12 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -158,4 +164,65 @@ public class ToDoServiceImpl implements ToDoService {
 
         toDoRepository.save(todo);
     }
+
+    @Override
+    public List<ToDoResponse> getAll(
+            String search,
+            ToDoStatus status,
+            SortDirection sortDirection,
+            SortBy sortBy
+    ) {
+
+        Specification<ToDo> specification =
+                Specification.where(ToDoSpecification.search(search))
+                        .and(ToDoSpecification.status(status));
+
+        Sort.Direction direction =
+                sortDirection == SortDirection.ASC
+                        ? Sort.Direction.ASC
+                        : Sort.Direction.DESC;
+
+        Sort sort = switch (sortBy) {
+
+            case TITLE ->
+                    Sort.by(direction, "title");
+
+            case DUE_DATE ->
+                    Sort.by(direction, "dueDate");
+
+            case CREATED_AT ->
+                    Sort.by(direction, "createdAt");
+
+            case UPDATED_AT ->
+                    Sort.by(direction, "updatedAt");
+
+            case POSITION ->
+                    Sort.by(direction, "position");
+            case PRIORITY ->
+                    Sort.unsorted();
+        };
+
+        List<ToDo> todos = toDoRepository.findAll(specification, sort);
+        if (sortBy == SortBy.PRIORITY) {
+
+            Comparator<ToDo> comparator =
+                    Comparator.comparingInt(todo -> switch (todo.getPriority()) {
+                        case HIGH -> 3;
+                        case MEDIUM -> 2;
+                        case LOW -> 1;
+                    });
+
+            if (sortDirection == SortDirection.ASC) {
+                comparator = comparator.reversed();
+            }
+
+            todos = todos.stream()
+                    .sorted(comparator)
+                    .toList();
+        }
+        return todos.stream()
+                .map(toDoMapper::toToDoResponse)
+                .toList();
+    }
+
 }

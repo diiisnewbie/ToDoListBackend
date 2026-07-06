@@ -6,6 +6,8 @@ import iuh.fit.todolistbackend.dto.request.ToDoRequest;
 import iuh.fit.todolistbackend.dto.request.ToDoUpdateRequest;
 import iuh.fit.todolistbackend.dto.response.ApiResponse;
 import iuh.fit.todolistbackend.dto.response.ToDoResponse;
+import iuh.fit.todolistbackend.entity.enums.SortBy;
+import iuh.fit.todolistbackend.entity.enums.SortDirection;
 import iuh.fit.todolistbackend.entity.enums.ToDoStatus;
 import iuh.fit.todolistbackend.service.ToDoService;
 import jakarta.validation.Valid;
@@ -36,15 +38,15 @@ public class ToDoController {
                 .build();
     }
 
-    @GetMapping
-    public ApiResponse<List<ToDoResponse>> getAllToDos(@RequestParam(required = false) String search, @RequestParam(required = false) ToDoStatus status) {
-        List<ToDoResponse> toDoResponses = toDoService.getAllToDos(search,status);
-        return ApiResponse.<List<ToDoResponse>>builder()
-                .code(1000)
-                .message("Get all ToDos successfully")
-                .result(toDoResponses)
-                .build();
-    }
+//    @GetMapping
+//    public ApiResponse<List<ToDoResponse>> getAllToDos(@RequestParam(required = false) String search, @RequestParam(required = false) ToDoStatus status) {
+//        List<ToDoResponse> toDoResponses = toDoService.getAllToDos(search,status);
+//        return ApiResponse.<List<ToDoResponse>>builder()
+//                .code(1000)
+//                .message("Get all ToDos successfully")
+//                .result(toDoResponses)
+//                .build();
+//    }
 
 
     @PutMapping("/{id}")
@@ -84,6 +86,32 @@ public class ToDoController {
 
         return ApiResponse.<Void>builder()
                 .message("Move success")
+                .build();
+    }
+
+    @GetMapping
+    public ApiResponse<List<ToDoResponse>> getAll(
+            @RequestParam(required = false) String search,
+
+            @RequestParam(required = false)
+            ToDoStatus status,
+
+            @RequestParam(defaultValue = "POSITION")
+            SortBy sortBy,
+
+            @RequestParam(defaultValue = "ASC")
+            SortDirection direction
+    ) {
+
+        return ApiResponse.<List<ToDoResponse>>builder()
+                .result(
+                        toDoService.getAll(
+                                search,
+                                status,
+                                direction,
+                                sortBy
+                        )
+                )
                 .build();
     }
 }
