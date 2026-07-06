@@ -1,5 +1,6 @@
 package iuh.fit.todolistbackend.controller;
 
+import iuh.fit.todolistbackend.dto.request.MoveTodoRequest;
 import iuh.fit.todolistbackend.dto.request.ReorderRequest;
 import iuh.fit.todolistbackend.dto.request.ToDoRequest;
 import iuh.fit.todolistbackend.dto.request.ToDoUpdateRequest;
@@ -71,6 +72,18 @@ public class ToDoController {
         return ApiResponse.<Void>builder()
                 .code(1000)
                 .message("Reorder ToDos successfully")
+                .build();
+    }
+
+    @PatchMapping("/{id}/move")
+    public ApiResponse<Void> moveTodo(
+            @PathVariable String id,
+            @RequestBody MoveTodoRequest request
+    ) {
+        toDoService.move(id, request);
+
+        return ApiResponse.<Void>builder()
+                .message("Move success")
                 .build();
     }
 }

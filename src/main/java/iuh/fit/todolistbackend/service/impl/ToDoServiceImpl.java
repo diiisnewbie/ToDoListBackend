@@ -1,5 +1,6 @@
 package iuh.fit.todolistbackend.service.impl;
 
+import iuh.fit.todolistbackend.dto.request.MoveTodoRequest;
 import iuh.fit.todolistbackend.dto.request.ReorderRequest;
 import iuh.fit.todolistbackend.dto.request.ToDoRequest;
 import iuh.fit.todolistbackend.dto.request.ToDoUpdateRequest;
@@ -78,5 +79,83 @@ public class ToDoServiceImpl implements ToDoService {
 
             todo.setPosition(request.position());
         }
+    }
+
+    @Override
+    @Transactional
+    public void move(String id, MoveTodoRequest request) {
+
+        ToDo todo = toDoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Todo not found"));
+
+        ToDoStatus oldStatus = todo.getStatus();
+        Integer oldPosition = todo.getPosition();
+
+        ToDoStatus newStatus = request.targetStatus();
+        Integer newPosition = request.targetPosition();
+
+        Integer max = toDoRepository.findMaxPositionByStatus(newStatus);
+
+        if(newPosition > max + 1){
+            newPosition = max + 1;
+        }
+
+        // ===========================
+        // MOVE SAME COLUMN
+        // ===========================
+        if (oldStatus == newStatus) {
+
+            if (oldPosition.equals(newPosition))
+                return;
+
+            if (oldPosition < newPosition) {
+
+                List<ToDo> todos = toDoRepository.findByStatusOrderByPosition(oldStatus);
+
+                Integer finalNewPosition = newPosition;
+                todos.stream()
+                        .filter(t -> t.getPosition() > oldPosition &&
+                                t.getPosition() <= finalNewPosition)
+                        .forEach(t -> t.setPosition(t.getPosition() - 1));
+
+            } else {
+
+                List<ToDo> todos = toDoRepository.findByStatusOrderByPosition(oldStatus);
+
+                Integer finalNewPosition1 = newPosition;
+                todos.stream()
+                        .filter(t -> t.getPosition() >= finalNewPosition1 &&
+                                t.getPosition() < oldPosition)
+                        .forEach(t -> t.setPosition(t.getPosition() + 1));
+            }
+
+            todo.setPosition(newPosition);
+
+            toDoRepository.save(todo);
+
+            return;
+        }
+
+        // ===========================
+        // MOVE DIFFERENT COLUMN
+        // ===========================
+
+        List<ToDo> oldTodos = toDoRepository.findByStatusOrderByPosition(oldStatus);
+
+        oldTodos.stream()
+                .filter(t -> t.getPosition() > oldPosition)
+                .forEach(t -> t.setPosition(t.getPosition() - 1));
+
+        List<ToDo> newTodos = toDoRepository.findByStatusOrderByPosition(newStatus);
+
+        Integer finalNewPosition2 = newPosition;
+        newTodos.stream()
+                .filter(t -> t.getPosition() >= finalNewPosition2)
+                .forEach(t -> t.setPosition(t.getPosition() + 1));
+
+        todo.setStatus(newStatus);
+        todo.setPosition(newPosition);
+
+        toDoRepository.save(todo);
     }
 }
